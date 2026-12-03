@@ -13,6 +13,20 @@ parameters, and runs on a CPU or in the browser.
 - **Runs anywhere**: PyTorch, ONNX Runtime, and ONNX Runtime Web.
 - **Open**: code, weights, training recipe and dataset. Trained from scratch.
 
+## Quick start on macOS
+
+Run these commands from the repository root with Node.js 22 or later on your `PATH`.
+
+```bash
+./scripts/speak-macos.sh "Hello! This is tiny voca."
+./scripts/speak-macos.sh "The meeting starts at nine." --voice F2 --output hello.wav
+```
+
+The script plays the result with `afplay`. It uses `M2` by default and keeps
+the WAV when you pass `--output`. The public [GGUF model](https://huggingface.co/n4ze3m/tiny-voca/blob/main/gguf/tiny-voca-js.gguf)
+includes the phonemizer and can be downloaded without signing in. For offline
+use, save it as `js/tiny-voca.gguf` or pass `--file /path/to/tiny-voca-js.gguf`.
+
 ## Install
 
 ```bash

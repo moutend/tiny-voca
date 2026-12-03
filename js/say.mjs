@@ -20,7 +20,14 @@ if (!text) {
 const local = fileURLToPath(new URL("tiny-voca.gguf", import.meta.url));
 const source = options.file || (existsSync(local) ? local : "https://huggingface.co/n4ze3m/tiny-voca/resolve/main/gguf/tiny-voca-js.gguf");
 const started = performance.now();
-const buffer = /^https?:/.test(source) ? await (await fetch(source)).arrayBuffer() : new Uint8Array(readFileSync(source)).buffer;
+let buffer;
+if (/^https?:/.test(source)) {
+  const response = await fetch(source);
+  if (!response.ok) throw new Error(`Could not download the model (HTTP ${response.status})`);
+  buffer = await response.arrayBuffer();
+} else {
+  buffer = new Uint8Array(readFileSync(source)).buffer;
+}
 const fetched = performance.now();
 const file = readGGUF(buffer);
 const voca = new TinyVoca(file);
@@ -29,6 +36,10 @@ const ready = performance.now();
 
 const chunks = utterancesOf(text, phonemizer, voca.config.max_tokens - 12)
   .map(({ ids, stress }, seed) => voca.synthesize(ids, stress, { voice: options.voice, seed }).audio);
+if (!chunks.length) {
+  console.error("tiny-voca only reads English. Nothing in the text could be read.");
+  process.exit(1);
+}
 const whole = new Float32Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
 chunks.reduce((at, chunk) => (whole.set(chunk, at), at + chunk.length), 0);
 const done = performance.now();
